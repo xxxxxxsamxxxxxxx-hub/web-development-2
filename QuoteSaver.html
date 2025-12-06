@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Mini Quote Saver</title>
+<style>
+  body {
+    { font-family: 'Segoe UI', sans-serif; background: #f0f2f5; margin: 0; padding: 40px; color: #333; }
+  .container{ max-width: 600px; margin: 0 auto; background: white; padding: 30px; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+  h1        { text-align: center; color: #5d5fef; }
+  input     { width: 70%; padding: 14px; font-size: 16px; border: 2px solid #ddd; border-radius: 10px; }
+  button    { padding: 14px 24px; font-size: 16px; background: #5d5fef; color: white; border: none; border-radius: 10px; cursor: pointer; }
+  button:hover { background: #4c4dd8; }
+  ul        { list-style: none; padding: 0; margin-top: 30px; }
+  li        { padding: 16px; background: #f8f9ff; margin: 10px 0; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; font-size: 18px; }
+  li button { background: #ff4757; padding: 8px 16px; font-size: 14px; }
+  .empty    { text-align: center; color: #aaa; font-style: italic; margin: 40px 0; }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h1>My Favorite Quotes</h1>
+
+  <div style="display:flex; gap:10px; margin-bottom:30px;">
+    <input type="text" id="quoteInput" placeholder="Type a meaningful quote..." />
+    <button id="addBtn">Add Quote</button>
+  </div>
+
+  <ul id="quoteList">
+    <!-- Quotes will appear here -->
+  </ul>
+  <p class="empty" id="emptyMsg">No quotes yet — add one above!</p>
+</div>
+
+<script>
+// Load quotes from localStorage when page opens
+let quotes = JSON.parse(localStorage.getItem("quotes")) || [];
+
+// DOM elements
+const input = document.getElementById("quoteInput");
+const list = document.getElementById("quoteList");
+const emptyMsg = document.getElementById("emptyMsg");
+
+// Render all quotes
+function renderQuotes() {
+  list.innerHTML = ""; // clear
+  if (quotes.length === 0) {
+    emptyMsg.style.display = "block";
+    return;
+  }
+  emptyMsg.style.display = "none";
+
+  quotes.forEach((quote, index) => {
+    const li = document.createElement("li");
+
+    li.innerHTML = `
+      <span>“${quote}”</span>
+      <button onclick="deleteQuote(${index})">Delete</button>
+    `;
+
+    list.appendChild(li);
+  });
+}
+
+// Add new quote
+document.getElementById("addBtn").addEventListener("click", () => {
+  const text = input.value.trim();
+  if (text === "") {
+    alert("Please write a quote first!");
+    return;
+  }
+
+  quotes.push(text);
+  localStorage.setItem("quotes", JSON.stringify(quotes)); // Save!
+  input.value = "";
+  renderQuotes();
+});
+
+// Allow pressing Enter to add
+input.addEventListener("keypress", (e) => {
+  if (e.key === "Enter") document.getElementById("addBtn").click();
+});
+
+// Delete quote
+function deleteQuote(index) {
+  quotes.splice(index, 1);
+  localStorage.setItem("quotes", JSON.stringify(quotes));
+  renderQuotes();
+}
+
+// First render
+renderQuotes();
+</script>
+
+</body>
+</html>
