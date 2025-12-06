@@ -2,96 +2,133 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>Mini Quote Saver</title>
+<title>Quote Vault</title>
 <style>
-  body {
-    { font-family: 'Segoe UI', sans-serif; background: #f0f2f5; margin: 0; padding: 40px; color: #333; }
-  .container{ max-width: 600px; margin: 0 auto; background: white; padding: 30px; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
-  h1        { text-align: center; color: #5d5fef; }
-  input     { width: 70%; padding: 14px; font-size: 16px; border: 2px solid #ddd; border-radius: 10px; }
-  button    { padding: 14px 24px; font-size: 16px; background: #5d5fef; color: white; border: none; border-radius: 10px; cursor: pointer; }
-  button:hover { background: #4c4dd8; }
-  ul        { list-style: none; padding: 0; margin-top: 30px; }
-  li        { padding: 16px; background: #f8f9ff; margin: 10px 0; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; font-size: 18px; }
-  li button { background: #ff4757; padding: 8px 16px; font-size: 14px; }
-  .empty    { text-align: center; color: #aaa; font-style: italic; margin: 40px 0; }
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght400;600&display=swap');
+
+body {
+  font-family: 'Poppins', sans-serif;
+  background: linear-gradient(-45deg, #ff9a9e, #fad0c4, #a8edea, #fed6e3);
+  background-size: 400% 400%;
+  animation: g 12s ease infinite;
+  margin:0; min-height:100vh; color:#333;
+}
+@keyframes g {0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+
+.container {
+  max-width:700px; margin:40px auto; padding:30px;
+  background:rgba(255,255,255,0.95); border-radius:24px;
+  box-shadow:0 20px 60px rgba(0,0,0,0.15); backdrop-filter:blur(10px);
+}
+h1 {
+  text-align:center; font-size:2.8rem;
+  background:linear-gradient(90deg,#667eea,#764ba2);
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+}
+.subtitle {text-align:center; color:#666; margin-bottom:30px; font-style:italic;}
+
+.input-area {display:flex; gap:12px; margin-bottom:30px; flex-wrap:wrap;}
+input, select {
+  flex:1; padding:16px; font-size:17px; border:none; border-radius:16px;
+  background:#f1f3f8; min-width:200px;
+}
+button#addBtn {
+  padding:16px 32px; font-size:18px; font-weight:bold; border:none; border-radius:16px;
+  background:linear-gradient(45deg,#667eea,#764ba2); color:white; cursor:pointer;
+  box-shadow:0 8px 20px rgba(102,126,234,0.4); transition:all .3s;
+}
+button#addBtn:hover {transform:translateY(-4px); box-shadow:0 15px 30px rgba(102,126,234,0.5);}
+
+#quoteList {list-style:none; padding:0;}
+.quote-item {
+  padding:20px; margin:12px 0; border-radius:18px;
+  display:flex; justify-content:space-between; align-items:center;
+  font-size:18px; animation:s 0.5s ease; box-shadow:0 6px 15px rgba(0,0,0,0.08);
+}
+@keyframes s {from{opacity:0; transform:translateY(30px)}to{opacity:1; transform:translateY(0)}}
+
+.quote-item.motivation {background:linear-gradient(135deg,#a8edea,#fed6e3);}
+.quote-item.love       {background:linear-gradient(135deg,#ff9a9e,#fecfef);}
+.quote-item.life       {background:linear-gradient(135deg,#667eea,#764ba2); color:white;}
+.quote-item.funny      {background:linear-gradient(135deg,#f093fb,#f5576c); color:white;}
+.quote-item.other      {background:linear-gradient(135deg,#4facfe,#ff9d6c);}
+
+.quote-item button {
+  background:rgba(0,0,0,0.2); color:white; border:none; padding:10px 16px;
+  border-radius:12px; cursor:pointer; font-weight:bold;
+}
+.quote-item button:hover {background:rgba(0,0,0,0.4);}
+
+.stats {text-align:center; margin:30px 0; font-size:1.3rem; color:#555;}
+.daily-quote {
+  text-align:center; padding:25px; margin:30px 0; border-radius:20px;
+  background:linear-gradient(135deg,#667eea,#764ba2); color:white;
+  font-size:1.4rem; font-style:italic; box-shadow:0 10px 30px rgba(102,126,234,0.4);
+}
 </style>
 </head>
 <body>
 
 <div class="container">
-  <h1>My Favorite Quotes</h1>
+  <h1>Quote Vault</h1>
+  <p class="subtitle">Collect the words that light up your soul</p>
 
-  <div style="display:flex; gap:10px; margin-bottom:30px;">
-    <input type="text" id="quoteInput" placeholder="Type a meaningful quote..." />
+  <div class="input-area">
+    <input type="text" id="quoteInput" placeholder="Type an inspiring quote...">
+    <select id="category">
+      <option value="motivation">Motivation</option>
+      <option value="love">Love</option>
+      <option value="life">Life</option>
+      <option value="funny">Funny</option>
+      <option value="other">Other</option>
+    </select>
     <button id="addBtn">Add Quote</button>
   </div>
 
-  <ul id="quoteList">
-    <!-- Quotes will appear here -->
-  </ul>
-  <p class="empty" id="emptyMsg">No quotes yet — add one above!</p>
+  <div class="daily-quote" id="dailyQuote"></div>
+
+  <div class="stats">You have <strong id="count">0</strong> beautiful quotes saved</div>
+
+  <ul id="quoteList"></ul>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
 <script>
-// Load quotes from localStorage when page opens
 let quotes = JSON.parse(localStorage.getItem("quotes")) || [];
 
-// DOM elements
 const input = document.getElementById("quoteInput");
+const cat = document.getElementById("category");
 const list = document.getElementById("quoteList");
-const emptyMsg = document.getElementById("emptyMsg");
+const count = document.getElementById("count");
 
-// Render all quotes
-function renderQuotes() {
-  list.innerHTML = ""; // clear
-  if (quotes.length === 0) {
-    emptyMsg.style.display = "block";
-    return;
-  }
-  emptyMsg.style.display = "none";
+const daily = ["The best way to predict the future is to create it.","You are stronger than you think.","Small steps every day lead to big results.","Be the reason someone smiles today.","Your only limit is your mind."];
+document.getElementById("dailyQuote").textContent = "Today’s Quote: “" + daily[new Date().getDate() % daily.length] + "”";
 
-  quotes.forEach((quote, index) => {
+function render() {
+  list.innerHTML = "";
+  count.textContent = quotes.length;
+  quotes.forEach((q,i) => {
     const li = document.createElement("li");
-
-    li.innerHTML = `
-      <span>“${quote}”</span>
-      <button onclick="deleteQuote(${index})">Delete</button>
-    `;
-
+    li.className = "quote-item " + q.category;
+    li.innerHTML = `<span>“${q.text}”</span><button onclick="quotes.splice(${i},1);localStorage.setItem('quotes',JSON.stringify(quotes));render()">Delete</button>`;
     list.appendChild(li);
   });
 }
 
-// Add new quote
-document.getElementById("addBtn").addEventListener("click", () => {
+function add() {
   const text = input.value.trim();
-  if (text === "") {
-    alert("Please write a quote first!");
-    return;
-  }
-
-  quotes.push(text);
-  localStorage.setItem("quotes", JSON.stringify(quotes)); // Save!
-  input.value = "";
-  renderQuotes();
-});
-
-// Allow pressing Enter to add
-input.addEventListener("keypress", (e) => {
-  if (e.key === "Enter") document.getElementById("addBtn").click();
-});
-
-// Delete quote
-function deleteQuote(index) {
-  quotes.splice(index, 1);
+  if (!text) return alert("Write something beautiful first!");
+  quotes.push({text, category: cat.value});
   localStorage.setItem("quotes", JSON.stringify(quotes));
-  renderQuotes();
+  input.value = "";
+  render();
+  confetti({particleCount:100, spread:70, origin:{y:0.6}});
 }
 
-// First render
-renderQuotes();
-</script>
+document.getElementById("addBtn").onclick = add;
+input.addEventListener("keypress", e => e.key==="Enter" && add());
 
+render();
+</script>
 </body>
 </html>
